@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitoring Kebersihan Air</title>
+<style>
+:root{--blue:#168bd2;--dark:#123047;--muted:#6c8291;--bg:#eef5f8}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#e9f7ff,#f4f7fa);color:var(--dark);min-height:100vh;display:grid;place-items:center;padding:24px}
+.app{width:min(100%,430px);background:white;border-radius:30px;box-shadow:0 20px 60px #12304722;overflow:hidden}
+header{background:linear-gradient(135deg,#087fbd,#20b8d2);color:white;padding:26px 25px 30px}
+.eyebrow{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;opacity:.85}h1{font-size:25px;margin:9px 0 5px}header p{margin:0;font-size:13px;opacity:.9}
+main{padding:22px}.status-card{border:1px solid #e5edf1;border-radius:20px;padding:18px;display:flex;align-items:center;gap:15px}
+.status-icon{width:58px;height:58px;border-radius:18px;background:#e5f7ee;display:grid;place-items:center;font-size:29px}
+.status-label{font-size:12px;color:var(--muted);margin-bottom:5px}.status{font-weight:800;font-size:22px;color:#13864e}.status.dirty{color:#b76a19}
+.water{margin-top:18px;background:#f4f9fb;border-radius:20px;padding:16px}
+.water-head{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:12px}
+.water-visual{height:130px;border-radius:14px;position:relative;overflow:hidden;background:linear-gradient(180deg,#74d5f4,#1599d0);transition:background .35s}
+.water-visual.dirty{background:linear-gradient(180deg,#b6a078,#80613d)}
+.water-visual:before,.water-visual:after{content:"";position:absolute;width:150%;height:55px;left:-20%;border-radius:45%;background:#ffffff35;top:34px;transform:rotate(-7deg);animation:wave 5s ease-in-out infinite}
+.water-visual:after{top:65px;left:-10%;opacity:.5;animation-delay:-2s}
+@keyframes wave{50%{transform:translateX(22px) rotate(5deg)}}
+.water-caption{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
+.metric{display:flex;justify-content:space-between;align-items:center;margin:22px 0 8px}.metric strong{font-size:24px}.unit{font-size:12px;color:var(--muted)}
+input[type=range]{width:100%;accent-color:#078fc8;cursor:pointer}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+button{border:0;border-radius:13px;padding:13px 10px;font-weight:700;font-size:13px;cursor:pointer}
+.clear{background:#e5f7ee;color:#137b49}.turbid{background:#fff1df;color:#a65d12}button:active{transform:scale(.98)}
+.info{margin-top:18px;background:#f5f8fa;border-radius:15px;padding:14px;font-size:12px;line-height:1.6;color:#607786}
+footer{text-align:center;padding:0 20px 22px;color:#91a2ad;font-size:11px}
+@media(max-width:380px){body{padding:10px}.app{border-radius:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="eyebrow">Smart Water Monitor</div>
+  <h1>Monitoring Kebersihan Air</h1>
+  <p>Simulasi pemantauan tingkat kekeruhan air</p>
+</header>
+<main>
+  <section class="status-card" aria-live="polite">
+    <div class="status-icon" id="statusIcon">💧</div>
+    <div><div class="status-label">STATUS KUALITAS AIR</div><div class="status" id="statusText">JERNIH</div></div>
+  </section>
+  <section class="water">
+    <div class="water-head"><span>Kondisi visual air</span><span id="condition">Bening</span></div>
+    <div class="water-visual" id="waterVisual"></div>
+    <div class="water-caption" id="waterCaption">Air terlihat jernih</div>
+  </section>
+  <div class="metric"><div><div class="status-label">Nilai kekeruhan simulasi</div><strong id="ntuValue">2</strong> <span class="unit">NTU</span></div><span class="unit" id="qualityTag">Rendah</span></div>
+  <input id="turbidity" type="range" min="0" max="100" value="2" aria-label="Atur tingkat kekeruhan air">
+  <div class="scale"><span>0 · Jernih</span><span>100 · Sangat keruh</span></div>
+  <div class="buttons">
+    <button class="clear" id="clearBtn">💧 Simulasikan Jernih</button>
+    <button class="turbid" id="dirtyBtn">〰 Simulasikan Keruh</button>
+  </div>
+  <div class="info"><b>Cara menggunakan:</b> Geser pengatur kekeruhan atau tekan tombol simulasi. Jika nilai di bawah 25 NTU, status ditampilkan <b>JERNIH</b>. Jika 25 NTU atau lebih, status berubah menjadi <b>KERUH</b>.</div>
+</main>
+<footer>SIMULASI / DATA TIDAK BERASAL DARI SENSOR FISIK</footer>
+</div>
+<script>
+const slider=document.getElementById('turbidity');
+const statusText=document.getElementById('statusText');
+const statusIcon=document.getElementById('statusIcon');
+const water=document.getElementById('waterVisual');
+const value=document.getElementById('ntuValue');
+const condition=document.getElementById('condition');
+const caption=document.getElementById('waterCaption');
+const tag=document.getElementById('qualityTag');
+function update(){
+  const n=Number(slider.value), dirty=n>=25;
+  value.textContent=n;
+  statusText.textContent=dirty?'KERUH':'JERNIH';
+  statusText.classList.toggle('dirty',dirty);
+  water.classList.toggle('dirty',dirty);
+  statusIcon.textContent=dirty?'🟤':'💧';
+  statusIcon.style.background=dirty?'#fff1df':'#e5f7ee';
+  condition.textContent=dirty?'Keruh':'Bening';
+  caption.textContent=dirty?'Air terlihat keruh dan kecokelatan':'Air terlihat jernih dan kebiruan';
+  tag.textContent=n<25?'Rendah':n<60?'Sedang':'Tinggi';
+}
+slider.addEventListener('input',update);
+document.getElementById('clearBtn').addEventListener('click',()=>{slider.value=5;update()});
+document.getElementById('dirtyBtn').addEventListener('click',()=>{slider.value=75;update()});
+update();
+</script>
+</body>
+</html>
